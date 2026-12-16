@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small QR mark for the extraction button: three finder squares and a few modules, enough
+     to read as "a QR code" at button size. Not a real code - nothing scans it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp"
+    android:height="30dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <path
+        android:fillColor="@color/extraction_button_text"
+        android:fillType="evenOdd"
+        android:pathData="M2,2h7v7h-7z M3,3v5h5v-5z M4,4h3v3h-3z
+            M15,2h7v7h-7z M16,3v5h5v-5z M17,4h3v3h-3z
+            M2,15h7v7h-7z M3,16v5h5v-5z M4,17h3v3h-3z" />
+
+    <path
+        android:fillColor="@color/extraction_button_text"
+        android:pathData="M11,2h2v2h-2z M11,6h2v3h-2z M2,11h3v2h-3z M7,11h2v2h-2z
+            M11,11h2v2h-2z M15,11h3v2h-3z M20,11h2v2h-2z
+            M13,14h2v2h-2z M17,14h2v3h-2z M11,17h2v2h-2z M20,16h2v2h-2z
+            M14,19h3v3h-3z M19,20h3v2h-3z M11,20h2v2h-2z" />
+</vector>

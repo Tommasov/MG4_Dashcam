@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 1920x720, read at arm's length. Two columns rather than one: at the head unit's type size
-     a single column would run several screens deep while leaving two thirds of the width
-     empty. The switch and the status sit above both columns, because they are what someone
-     opens this app to see. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 1920x720, read at arm's length. Two pages in one layout, one shown at a time: what a driver
+     uses (the loop, the extraction, the dot, the USB stick, the cameras) on the first, and what
+     only someone tuning or diagnosing touches on the second. One page with everything had grown
+     too crowded to find the everyday things in (16/12/2026). Both pages stay in this layout so
+     the activity binds every control exactly as before; showPage() only swaps which is visible.
+     Inside each page, two columns rather than one: at the head unit's type size a single column
+     would run several screens deep while leaving two thirds of the width empty. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<ScrollView
+    android:id="@+id/svMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
@@ -12,6 +20,7 @@
     <!-- focusableInTouchMode on the container, so the first EditText does not take focus on
          open and bring the keyboard up with it. -->
     <LinearLayout
+        android:id="@+id/pageMain"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:focusable="true"
@@ -143,10 +152,13 @@
             style="@style/ExtractionButton"
             android:layout_width="wrap_content"
             android:layout_marginTop="@dimen/row_gap"
+            android:drawableStart="@drawable/ic_qr"
+            android:drawablePadding="14dp"
             android:text="@string/extraction_enter" />
 
         <TextView
             style="@style/Hint"
+            android:layout_marginTop="@dimen/hint_below_button"
             android:maxWidth="@dimen/text_measure_max"
             android:text="@string/extraction_enter_summary" />
 
@@ -178,79 +190,6 @@
             android:maxWidth="@dimen/text_measure_max"
             android:text="@string/label_status_bar_icon_summary" />
 
-        <!-- Folded away, because it spans the whole width of the tablet and sits in the
-             middle of a scrolling page: reaching for the page and moving the dot instead is a
-             mistake that only happens while driving. The position is already the measured one,
-             so almost nobody needs to open this. -->
-        <RadioGroup
-            android:id="@+id/rgStatusBarIconSide"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <RadioButton
-                android:id="@+id/rbStatusIconLeft"
-                style="@style/ChoiceRadio"
-                android:layout_width="wrap_content"
-                android:text="@string/status_icon_side_left" />
-
-            <RadioButton
-                android:id="@+id/rbStatusIconRight"
-                style="@style/ChoiceRadio"
-                android:layout_width="wrap_content"
-                android:layout_marginStart="@dimen/choice_row_gap"
-                android:text="@string/status_icon_side_right" />
-        </RadioGroup>
-
-        <TextView
-            android:id="@+id/tvStatusBarIconAdjust"
-            style="@style/Hint"
-            android:maxWidth="@dimen/text_measure_max"
-            android:textColor="@color/accent"
-            android:paddingTop="@dimen/row_gap"
-            android:paddingBottom="@dimen/row_gap"
-            android:text="@string/label_status_bar_icon_adjust" />
-
-        <LinearLayout
-            android:id="@+id/grpStatusBarIconX"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/tvStatusBarIconX"
-                style="@style/Hint"
-                android:maxWidth="@dimen/text_measure_max"
-                android:text="@string/label_status_bar_icon_position" />
-
-            <SeekBar
-                android:id="@+id/sbStatusBarIconX"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="@dimen/row_gap"
-                android:paddingBottom="@dimen/row_gap"
-                android:thumb="@drawable/seek_thumb"
-                android:max="100" />
-        </LinearLayout>
-
-        <!-- The dot is drawn on a system layer, so an app that goes truly full screen hides
-             the factory bar and not the dot. Which apps do that only the driver knows. -->
-        <TextView
-            android:id="@+id/tvStatusBarIconHide"
-            style="@style/Hint"
-            android:maxWidth="@dimen/text_measure_max"
-            android:textColor="@color/accent"
-            android:paddingTop="@dimen/row_gap"
-            android:text="@string/label_status_bar_icon_hide" />
-
-        <TextView
-            android:id="@+id/tvStatusBarIconHiddenOver"
-            style="@style/Hint"
-            android:maxWidth="@dimen/text_measure_max"
-            android:paddingBottom="@dimen/row_gap"
-            android:text="@string/status_icon_hidden_over_none" />
-
         <View style="@style/Hairline" />
 
         <!-- Two columns -->
@@ -260,7 +199,7 @@
             android:baselineAligned="false"
             android:orientation="horizontal">
 
-            <!-- Left: where the clips go -->
+            <!-- Left: the USB stick. Fundamental, so it stays on the first page. -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -327,46 +266,6 @@
                         android:textColor="@color/warning"
                         android:text="@string/btn_clear_records" />
                 </LinearLayout>
-
-                <TextView
-                    style="@style/FieldLabel"
-                    android:text="@string/label_records_path" />
-
-                <EditText
-                    android:id="@+id/etRecordsPath"
-                    style="@style/Field"
-                    android:autofillHints=""
-                    android:inputType="textUri" />
-
-                <TextView
-                    style="@style/FieldLabel"
-                    android:text="@string/label_retention_internal" />
-
-                <EditText
-                    android:id="@+id/etRetentionInternal"
-                    style="@style/FieldShort"
-                    android:autofillHints=""
-                    android:inputType="number" />
-
-                <TextView
-                    style="@style/FieldLabel"
-                    android:text="@string/label_retention_usb" />
-
-                <EditText
-                    android:id="@+id/etRetentionUsb"
-                    style="@style/FieldShort"
-                    android:autofillHints=""
-                    android:inputType="number" />
-
-                <TextView
-                    style="@style/FieldLabel"
-                    android:text="@string/label_max_event_dirs" />
-
-                <EditText
-                    android:id="@+id/etMaxEventDirs"
-                    style="@style/FieldShort"
-                    android:autofillHints=""
-                    android:inputType="number" />
             </LinearLayout>
 
             <Space
@@ -426,6 +325,264 @@
                         android:text="@string/camera_right" />
                 </LinearLayout>
 
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/swShowSpeed"
+                    style="@style/Choice"
+                    android:layout_width="wrap_content"
+                    app:switchPadding="@dimen/switch_padding"
+            android:background="@null"
+            android:thumb="@drawable/switch_thumb_selector"
+            app:track="@drawable/switch_track_selector"
+                    android:layout_marginTop="@dimen/row_gap"
+                    android:text="@string/label_show_speed" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View style="@style/Hairline" />
+
+        <!-- The update check stays on this page: it is how a driver gets a new version, not a
+             tuning knob. Beside it, the way to the second page; the version line below. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row_gap"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnCheckUpdates"
+                style="@style/TonalButton"
+                android:layout_marginEnd="@dimen/button_gap"
+                android:text="@string/btn_check_updates" />
+
+            <Button
+                android:id="@+id/btnAdvanced"
+                style="@style/TonalButton"
+                android:text="@string/btn_advanced" />
+        </LinearLayout>
+
+        <!-- The version line doubles as the update mark: tvUpdateBadge sits beside it and is
+             gone unless a check has found something newer. A dot in the corner is as loud as
+             this needs to be - nothing here should compete with the recording badge. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row_gap"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvUpdateBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/row_gap"
+                android:textColor="@color/status_paused"
+                android:textSize="@dimen/secondary_text_size"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvVersion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_tertiary"
+                android:textSize="@dimen/secondary_text_size" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
+
+<ScrollView
+    android:id="@+id/svAdvanced"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:id="@+id/pageAdvanced"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <!-- The way back sits where the eye starts, and the car's own back key does the same. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnBack"
+                style="@style/TonalButton"
+                android:layout_marginTop="0dp"
+                android:text="@string/btn_back" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/column_gap"
+                android:text="@string/title_advanced"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/title_size"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <!-- Left: the dot's details, and where and how long the clips are kept. -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/SectionHeader"
+                    android:text="@string/section_status_dot" />
+
+                <!-- Shown instead of the settings below while the dot is off: the switch is on
+                     the first page, and a heading with nothing under it reads as a fault. -->
+                <TextView
+                    android:id="@+id/tvStatusBarIconOffHere"
+                    style="@style/Hint"
+                    android:maxWidth="@dimen/text_measure_max"
+                    android:text="@string/status_icon_off_here" />
+
+                <!-- Folded away, because it spans the whole width of the tablet and sits in the
+                     middle of a scrolling page: reaching for the page and moving the dot instead is a
+                     mistake that only happens while driving. The position is already the measured one,
+                     so almost nobody needs to open this. -->
+                <RadioGroup
+                    android:id="@+id/rgStatusBarIconSide"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbStatusIconLeft"
+                        style="@style/ChoiceRadio"
+                        android:layout_width="wrap_content"
+                        android:text="@string/status_icon_side_left" />
+
+                    <RadioButton
+                        android:id="@+id/rbStatusIconRight"
+                        style="@style/ChoiceRadio"
+                        android:layout_width="wrap_content"
+                        android:layout_marginStart="@dimen/choice_row_gap"
+                        android:text="@string/status_icon_side_right" />
+                </RadioGroup>
+
+                <!-- A button, like the one below it: as coloured text it did not read as
+                     something to press (16/12/2026). It opens and closes the slider. -->
+                <Button
+                    android:id="@+id/btnStatusBarIconAdjust"
+                    style="@style/TonalButton"
+                    android:layout_marginTop="@dimen/row_gap"
+                    android:text="@string/label_status_bar_icon_adjust" />
+
+                <LinearLayout
+                    android:id="@+id/grpStatusBarIconX"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvStatusBarIconX"
+                        style="@style/Hint"
+                        android:layout_marginTop="@dimen/hint_below_button"
+                        android:maxWidth="@dimen/text_measure_max"
+                        android:text="@string/label_status_bar_icon_position" />
+
+                    <SeekBar
+                        android:id="@+id/sbStatusBarIconX"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="@dimen/row_gap"
+                        android:paddingBottom="@dimen/row_gap"
+                        android:thumb="@drawable/seek_thumb"
+                        android:max="100" />
+                </LinearLayout>
+
+                <!-- The dot is drawn on a system layer, so an app that goes truly full screen hides
+                     the factory bar and not the dot. Which apps do that only the driver knows.
+                     A real button: in 1.6.0-beta.1 it was coloured hint text, and in the car it did
+                     not read as something to press. -->
+                <Button
+                    android:id="@+id/btnStatusBarIconHide"
+                    style="@style/TonalButton"
+                    android:layout_marginTop="@dimen/row_gap"
+                    android:text="@string/label_status_bar_icon_hide" />
+
+                <TextView
+                    android:id="@+id/tvStatusBarIconHiddenOver"
+                    style="@style/Hint"
+                    android:layout_marginTop="@dimen/hint_below_button"
+                    android:maxWidth="@dimen/text_measure_max"
+                    android:paddingBottom="@dimen/row_gap"
+                    android:text="@string/status_icon_hidden_over_none" />
+
+                <TextView
+                    style="@style/SectionHeader"
+                    android:text="@string/section_archive" />
+
+                <TextView
+                    style="@style/FieldLabel"
+                    android:text="@string/label_records_path" />
+
+                <EditText
+                    android:id="@+id/etRecordsPath"
+                    style="@style/Field"
+                    android:autofillHints=""
+                    android:inputType="textUri" />
+
+                <TextView
+                    style="@style/FieldLabel"
+                    android:text="@string/label_retention_internal" />
+
+                <EditText
+                    android:id="@+id/etRetentionInternal"
+                    style="@style/FieldShort"
+                    android:autofillHints=""
+                    android:inputType="number" />
+
+                <TextView
+                    style="@style/FieldLabel"
+                    android:text="@string/label_retention_usb" />
+
+                <EditText
+                    android:id="@+id/etRetentionUsb"
+                    style="@style/FieldShort"
+                    android:autofillHints=""
+                    android:inputType="number" />
+
+                <TextView
+                    style="@style/FieldLabel"
+                    android:text="@string/label_max_event_dirs" />
+
+                <EditText
+                    android:id="@+id/etMaxEventDirs"
+                    style="@style/FieldShort"
+                    android:autofillHints=""
+                    android:inputType="number" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="@dimen/column_gap"
+                android:layout_height="1dp" />
+
+            <!-- Right: how it records, and how it lives with the car. -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
                 <TextView
                     style="@style/SectionHeader"
                     android:text="@string/section_recording" />
@@ -465,17 +622,6 @@
                     style="@style/Field"
                     android:autofillHints=""
                     android:inputType="text" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/swShowSpeed"
-                    style="@style/Choice"
-                    android:layout_width="wrap_content"
-                    app:switchPadding="@dimen/switch_padding"
-            android:background="@null"
-            android:thumb="@drawable/switch_thumb_selector"
-            app:track="@drawable/switch_track_selector"
-                    android:layout_marginTop="@dimen/row_gap"
-                    android:text="@string/label_show_speed" />
 
                 <TextView
                     style="@style/SectionHeader"
@@ -574,12 +720,6 @@
                 android:text="@string/btn_preview_grid" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/btnCheckUpdates"
-            style="@style/TonalButton"
-            android:layout_marginTop="@dimen/row_gap"
-            android:text="@string/btn_check_updates" />
-
         <!-- What acts on the factory app, kept apart from what acts on this one: they were
              under the same heading, which read as if these buttons touched the 360 app too. -->
         <TextView
@@ -623,32 +763,7 @@
             android:textColor="@color/text_primary"
             android:textSize="@dimen/mono_size"
             android:textIsSelectable="true" />
-        <!-- The version line doubles as the update mark: tvUpdateBadge sits beside it and is
-             gone unless a check has found something newer. A dot in the corner is as loud as
-             this needs to be - nothing here should compete with the recording badge. -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/row_gap"
-            android:gravity="end|center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tvUpdateBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/row_gap"
-                android:textColor="@color/status_paused"
-                android:textSize="@dimen/secondary_text_size"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/tvVersion"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/text_tertiary"
-                android:textSize="@dimen/secondary_text_size" />
-        </LinearLayout>
-
     </LinearLayout>
 </ScrollView>
+
+</FrameLayout>

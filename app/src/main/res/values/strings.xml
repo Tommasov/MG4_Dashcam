@@ -191,6 +191,13 @@
     <string name="status_icon_side_left">Left of the climate strip</string>
     <string name="status_icon_side_right">Right of the climate strip</string>
     <string name="label_status_bar_icon_hide">Hide it over some apps</string>
+    <!-- Second page: everything a driver does not need day to day. -->
+    <string name="btn_advanced">Advanced settings</string>
+    <string name="btn_back">‹ Back</string>
+    <string name="title_advanced">Advanced settings</string>
+    <string name="section_status_dot">Status dot</string>
+    <string name="section_archive">Folder and retention</string>
+    <string name="status_icon_off_here">The dot is off. It is switched on from the first page.</string>
     <string name="status_icon_hidden_over_none">Stays visible over every app.</string>
     <string name="status_icon_hidden_over">Goes away while %1$s is in front. A fault still shows its triangle.</string>
     <string name="status_icon_hide_title">Hide the dot over these apps</string>
@@ -199,25 +206,26 @@
     <string name="status_icon_hide_none_installed">There are no apps to list.</string>
     <string name="stop_recording_question">Stop recording?</string>
     <string name="stop_recording_confirm">Stop</string>
-    <!-- Extraction -->
-    <string name="extraction_enter">Estrazione filmati</string>
-    <string name="extraction_enter_summary">Ferma la registrazione, accende la hotspot dell\'auto e mostra un QR per collegare il telefono.</string>
-    <string name="extraction_title">Estrazione filmati</string>
-    <string name="extraction_leave">Esci dall\'estrazione</string>
-    <string name="extraction_qr_description">Codice QR per collegarsi alla hotspot dell\'auto</string>
-    <string name="extraction_qr_hint">Inquadra il codice col telefono per entrare nella rete, poi apri l\'indirizzo qui sotto.</string>
-    <string name="extraction_network">Rete: %1$s</string>
-    <string name="extraction_network_with_password">Rete: %1$s · password: %2$s</string>
-    <string name="extraction_state_starting">Avvio in corso…</string>
-    <string name="extraction_state_ready">Pronta. La registrazione è ferma.</string>
-    <string name="extraction_state_ready_requests">Pronta · %1$d richieste dal telefono</string>
-    <string name="extraction_state_waiting_hotspot">Server pronto, hotspot ancora spenta.</string>
-    <string name="extraction_state_failed">Non è stato possibile avviare l\'estrazione.</string>
-    <string name="extraction_state_over">Fase terminata.</string>
-    <string name="extraction_turn_hotspot_on">Accendi la hotspot dalle impostazioni dell\'auto: l\'indirizzo comparirà da sé.</string>
-    <string name="extraction_no_medium">Nessun supporto leggibile: non c\'è niente da consegnare.</string>
-    <string name="extraction_no_socket">Il sistema non consente di aprire una porta su questa testata.</string>
-    <string name="extraction_explainer">La registrazione riprende da sé quando esci, quando l\'auto si muove o dopo dieci minuti in cui il telefono non chiede nulla. Il telefono collegato naviga con i dati dell\'auto.</string>
-    <string name="notification_channel_extraction">Estrazione filmati</string>
-    <string name="notification_extraction">Estrazione in corso: registrazione ferma</string>
+    <!-- Extraction. Until 1.6.0-beta.2 these were Italian text in the default file,
+         so a head unit in English showed the extraction in Italian. -->
+    <string name="extraction_enter">Extract footage</string>
+    <string name="extraction_enter_summary">Stops the recording, turns on the car\'s hotspot and shows a QR code to connect your phone.</string>
+    <string name="extraction_title">Footage extraction</string>
+    <string name="extraction_leave">Leave extraction</string>
+    <string name="extraction_qr_description">QR code to join the car\'s hotspot</string>
+    <string name="extraction_qr_hint">Point the phone at the code to join the network, then open the address below.</string>
+    <string name="extraction_network">Network: %1$s</string>
+    <string name="extraction_network_with_password">Network: %1$s · password: %2$s</string>
+    <string name="extraction_state_starting">Starting…</string>
+    <string name="extraction_state_ready">Ready. Recording is stopped.</string>
+    <string name="extraction_state_ready_requests">Ready · %1$d requests from the phone</string>
+    <string name="extraction_state_waiting_hotspot">Server ready, hotspot still off.</string>
+    <string name="extraction_state_failed">The extraction could not be started.</string>
+    <string name="extraction_state_over">Extraction finished.</string>
+    <string name="extraction_turn_hotspot_on">Turn the hotspot on in the car\'s settings: the address will appear by itself.</string>
+    <string name="extraction_no_medium">No readable storage: there is nothing to hand over.</string>
+    <string name="extraction_no_socket">The system does not allow opening a port on this head unit.</string>
+    <string name="extraction_explainer">Recording resumes by itself when you leave, when the car moves, or after ten minutes in which the phone asks for nothing. The connected phone browses on the car\'s data.</string>
+    <string name="notification_channel_extraction">Footage extraction</string>
+    <string name="notification_extraction">Extraction in progress: recording stopped</string>
 </resources>

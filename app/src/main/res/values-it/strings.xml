@@ -190,6 +190,13 @@
     <string name="status_icon_side_left">A sinistra del clima</string>
     <string name="status_icon_side_right">A destra del clima</string>
     <string name="label_status_bar_icon_hide">Nascondilo sopra alcune app</string>
+    <!-- Seconda pagina: tutto cio' che chi guida non usa tutti i giorni. -->
+    <string name="btn_advanced">Impostazioni avanzate</string>
+    <string name="btn_back">‹ Indietro</string>
+    <string name="title_advanced">Impostazioni avanzate</string>
+    <string name="section_status_dot">Pallino di stato</string>
+    <string name="section_archive">Cartella e conservazione</string>
+    <string name="status_icon_off_here">Il pallino è spento: si accende dalla prima pagina.</string>
     <string name="status_icon_hidden_over_none">Resta visibile sopra tutte le app.</string>
     <string name="status_icon_hidden_over">Sparisce quando davanti c\'è %1$s. Se c\'è un guasto, il triangolo resta.</string>
     <string name="status_icon_hide_title">Nascondi il pallino sopra queste app</string>
@@ -198,4 +205,25 @@
     <string name="status_icon_hide_none_installed">Non ci sono app da elencare.</string>
     <string name="stop_recording_question">Fermare la registrazione?</string>
     <string name="stop_recording_confirm">Ferma</string>
+    <!-- Estrazione -->
+    <string name="extraction_enter">Estrazione filmati</string>
+    <string name="extraction_enter_summary">Ferma la registrazione, accende la hotspot dell\'auto e mostra un QR per collegare il telefono.</string>
+    <string name="extraction_title">Estrazione filmati</string>
+    <string name="extraction_leave">Esci dall\'estrazione</string>
+    <string name="extraction_qr_description">Codice QR per collegarsi alla hotspot dell\'auto</string>
+    <string name="extraction_qr_hint">Inquadra il codice col telefono per entrare nella rete, poi apri l\'indirizzo qui sotto.</string>
+    <string name="extraction_network">Rete: %1$s</string>
+    <string name="extraction_network_with_password">Rete: %1$s · password: %2$s</string>
+    <string name="extraction_state_starting">Avvio in corso…</string>
+    <string name="extraction_state_ready">Pronta. La registrazione è ferma.</string>
+    <string name="extraction_state_ready_requests">Pronta · %1$d richieste dal telefono</string>
+    <string name="extraction_state_waiting_hotspot">Server pronto, hotspot ancora spenta.</string>
+    <string name="extraction_state_failed">Non è stato possibile avviare l\'estrazione.</string>
+    <string name="extraction_state_over">Fase terminata.</string>
+    <string name="extraction_turn_hotspot_on">Accendi la hotspot dalle impostazioni dell\'auto: l\'indirizzo comparirà da sé.</string>
+    <string name="extraction_no_medium">Nessun supporto leggibile: non c\'è niente da consegnare.</string>
+    <string name="extraction_no_socket">Il sistema non consente di aprire una porta su questa testata.</string>
+    <string name="extraction_explainer">La registrazione riprende da sé quando esci, quando l\'auto si muove o dopo dieci minuti in cui il telefono non chiede nulla. Il telefono collegato naviga con i dati dell\'auto.</string>
+    <string name="notification_channel_extraction">Estrazione filmati</string>
+    <string name="notification_extraction">Estrazione in corso: registrazione ferma</string>
 </resources>

@@ -50,3 +50,6 @@ referti/
 
 # Pacchetto pronto da caricare su ws2, con i percorsi del server: si rigenera a ogni rilascio.
 pubblicare/
+
+# Chiave di lettura dei referti su ws2 (tools/referti.py): sul server ce n'e' solo lo SHA-256.
+tools/referti.key
