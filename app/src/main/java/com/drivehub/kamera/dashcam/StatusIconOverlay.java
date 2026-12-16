@@ -245,7 +245,11 @@ public final class StatusIconOverlay {
             Set<String> hiddenOver =
                     UiPrefs.getStatusBarIconHiddenOver(UiPrefs.getPrefs(context));
             String cover = null;
-            if (!hiddenOver.isEmpty()) {
+            if (RemoteSession.hidesStatusDot(UiPrefs.getPrefs(context))) {
+                // MG4Control's car keeper is recording through us and shows its own REC. The
+                // same rule as a listed app, faults included: those still come through.
+                cover = "MG4Control session";
+            } else if (!hiddenOver.isEmpty()) {
                 String top = topPackage();
                 if (top != null && hiddenOver.contains(top)) {
                     cover = top;

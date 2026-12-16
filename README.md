@@ -15,8 +15,9 @@ all. See [Relationship to upstream](#relationship-to-upstream).
 > Known limits, both measured rather than guessed. The changeover between clips costs about
 > **half a second of road every thirty seconds**, and most of that is the medium rather than
 > the app: the same build on a different stick in a different car does it in 132 ms. And the
-> internal-storage target and the event save still have little real mileage - the event save
-> in particular has no trigger in the interface at all, only a broadcast.
+> internal-storage target and the event save still have little real mileage. The event save has
+> no button of its own in the app: it is triggered by a broadcast, or by a steering-wheel key
+> through [MG4Control](#working-with-mg4control).
 
 ## What it does
 
@@ -32,7 +33,10 @@ all. See [Relationship to upstream](#relationship-to-upstream).
   ```
 
   If the loop is not running, the event captures the next three segments instead of the
-  previous ones.
+  previous ones. With [MG4Control](#working-with-mg4control) the same save can sit on a
+  steering-wheel key.
+- Records for as long as **MG4Control's car keeper** keeps the car locked, and puts the loop
+  back the way it was afterwards - see [Working with MG4Control](#working-with-mg4control).
 - Records to internal storage, to a USB stick, or to USB with a fall back to internal.
 - Yields the cameras while the factory 360/reverse view is on screen, so the stock reversing
   camera keeps working. Turning this off means the OEM app gets "Device or resource busy" for
@@ -192,6 +196,59 @@ Raising it was tried and dropped. At **15 Mbit/s** the same measure of vertical 
 1.97 against 1.80 - two ranges that overlap almost entirely, so nothing that can be called a
 gain - while clips grow from 34 MB to 56, opening one goes from 386 ms to 598, and a rotation
 was seen to take a second and a half. The encoder was not the thing holding detail back.
+
+## Working with MG4Control
+
+[MG4Control](https://github.com/SliDeeN/MG4Control) is a companion app for the same car. It
+finds this one on its own, through the receivers that declare its discovery action
+`com.mg4.control.action.SHORTCUT`, and uses it in two ways. Nothing has to be configured on
+this side.
+
+### Save event, from a key
+
+**Save event** appears among MG4Control's app functions. Assigned to a steering-wheel key, a
+press saves an event exactly as the broadcast above does, with the same confirmation on screen.
+
+### Recording while the car keeper is on
+
+MG4Control's car keeper leaves the car switched on and locked:
+**surveillance** for up to two hours, **camping** for a night. Both ask the dashcam to record
+for as long as they last, using the contract upstream published for it
+([`docs/surveillance-integration.md`](https://github.com/jamakr4/MG4-360-Camera-App/blob/main/docs/surveillance-integration.md)
+in jamakr4's repository), under this app's own prefix:
+
+| Broadcast | Extras | |
+|---|---|---|
+| `com.tommasov.mg4dashcam.action.START_CONTINUOUS` | `max_minutes`, `request_id` (strings) | start a session; minutes default to 120 and are capped there |
+| `com.tommasov.mg4dashcam.action.STOP_CONTINUOUS` | `request_id` | end it |
+| `com.tommasov.mg4dashcam.action.RECORDING_STATE` | `state`, `reason`, `directory`, `free_bytes`, `storage_level`, `request_id` | sent back: `starting`, `started`, `paused`, `stopped` or `error` |
+
+`storage_level` is `very_low` under 1 GB free, `low` under 3, `limited` under 9, `ok` above, or
+`unknown`. The state is sent when it changes, not on every clip.
+
+Upstream implements this as a separate recording with its own folder and policies. Here it is
+**the ordinary loop, held on**, because the loop is the part with months of driving behind it:
+
+- It turns the loop on if it was off, and puts it back as it found it when the session ends -
+  on STOP, when the minutes asked for are over, or at the next cold start if the car was
+  switched off in the middle.
+- A dark screen does not pause it. Normally a screen going off below 3 km/h closes the clip
+  before standby; filming a parked car with the screen off is what a session is for.
+- **Its clips are kept out of the rotation**, and so are the ones from before it: two hours of
+  a parked car would otherwise rotate away while being recorded. Under 1 GB free they go back
+  into the rotation, because a full medium stops everything, the last minute included. After
+  the session they age out like any other clip.
+- The [status-bar dot](#in-the-cars-own-status-bar) steps aside, because MG4Control draws its
+  own REC, and stays away for a few seconds after a STOP so that camping mode's restart every
+  two hours does not make it blink. A fault still shows.
+- Touching the loop switch, or ejecting the stick, ends the session's hold: what the driver
+  just chose is what stays.
+
+`QUERY_STATE` and `TEST_USB_WRITE`, the contract's two optional commands, are not answered yet.
+
+MG4Control lists every action of a discovered receiver as an app function, so START and STOP
+also appear there, as "Continuous recording · START_CONTINUOUS" and "· STOP_CONTINUOUS". They
+work: a key can start a two-hour recording and stop it.
 
 ## In the car's own status bar
 
@@ -716,3 +773,6 @@ Changes made in this fork:
   unchanged.
 - New application id and app name; the Java namespace stays `com.drivehub.kamera` because the
   JNI entry points are bound by name.
+- Answers MG4Control's surveillance contract by holding the ordinary loop on, instead of
+  upstream's separate surveillance recorder - see
+  [Working with MG4Control](#working-with-mg4control).

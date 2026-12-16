@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The REC mark, all in white like the marks of the other MG4 apps (chosen over a red dot,
+     16/12/2026).
+     108dp canvas, everything inside the 66dp safe circle the launchers never crop. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- A soft shadow under the mark, as MG4 Swipe has: the same shapes, dark and faint,
+         a little lower and a little wider. -->
+    <group android:translateY="2.5">
+        <path
+            android:strokeColor="#14000000"
+            android:strokeWidth="7"
+            android:pathData="M54,33a21,21 0,1 1,0 42a21,21 0,1 1,0 -42z" />
+        <path
+            android:fillColor="#14000000"
+            android:pathData="M54,42a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z" />
+    </group>
+
+    <!-- The ring. -->
+    <path
+        android:strokeColor="#ffffff"
+        android:strokeWidth="4.5"
+        android:pathData="M54,33a21,21 0,1 1,0 42a21,21 0,1 1,0 -42z" />
+
+    <!-- The REC dot. -->
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M54,43a11,11 0,1 1,0 22a11,11 0,1 1,0 -22z" />
+</vector>

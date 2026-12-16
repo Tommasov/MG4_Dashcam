@@ -52,6 +52,14 @@ public final class RemoteSession {
     private static final String KEY_REQUEST_ID = "remote_session_request_id";
     private static final String KEY_LAST_STATE = "remote_session_last_state";
     private static final String KEY_LAST_DIR = "remote_session_last_dir";
+    private static final String KEY_DOT_HIDDEN_UNTIL = "remote_session_dot_hidden_until";
+
+    /**
+     * How long the status dot stays away after a STOP. Camping mode restarts the recording
+     * every two hours with a STOP and a START three seconds apart, and the dot popping up in
+     * that gap would be the one thing on a dark screen that moves.
+     */
+    private static final long DOT_GRACE_AFTER_STOP_MS = 15_000L;
 
     private RemoteSession() {
     }
@@ -62,6 +70,16 @@ public final class RemoteSession {
 
     public static boolean isActive(SharedPreferences prefs) {
         return prefs.getBoolean(KEY_ACTIVE, false);
+    }
+
+    /**
+     * Whether the status dot keeps out of the way: while another app is recording through us,
+     * and for a moment after it asks to stop. That app draws its own REC, and two badges for
+     * one recording is one too many.
+     */
+    static boolean hidesStatusDot(SharedPreferences prefs) {
+        return isActive(prefs)
+                || SystemClock.elapsedRealtime() < prefs.getLong(KEY_DOT_HIDDEN_UNTIL, 0L);
     }
 
     /**
@@ -205,6 +223,10 @@ public final class RemoteSession {
         String requestId = prefs.getString(KEY_REQUEST_ID, "");
         long startedAt = prefs.getLong(KEY_START_ELAPSED, 0L);
         clear(prefs);
+        if ("stop_requested".equals(reason)) {
+            prefs.edit().putLong(KEY_DOT_HIDDEN_UNTIL,
+                    SystemClock.elapsedRealtime() + DOT_GRACE_AFTER_STOP_MS).apply();
+        }
         long minutes = Math.max(0L, SystemClock.elapsedRealtime() - startedAt) / 60_000L;
         DevRuntimeLog.add(TAG, "session over (" + reason + ") after ~" + minutes
                 + " min; loop back " + (wasEnabled ? "on" : "off"));

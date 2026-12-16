@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark alone, for launchers that tint icons in one colour.
+     108dp canvas, everything inside the 66dp safe circle the launchers never crop. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- The ring. -->
+    <path
+        android:strokeColor="#ffffff"
+        android:strokeWidth="4.5"
+        android:pathData="M54,33a21,21 0,1 1,0 42a21,21 0,1 1,0 -42z" />
+
+    <!-- The REC dot. -->
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M54,43a11,11 0,1 1,0 22a11,11 0,1 1,0 -22z" />
+</vector>

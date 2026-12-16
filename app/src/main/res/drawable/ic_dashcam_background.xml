@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The background every MG4 app of this author shares (MG4 Swipe, Browser): a diagonal blue to
+     violet gradient, same colours and angle, so the dashcam sits with its siblings in the app
+     list instead of looking like the app it was forked from. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:endColor="#6a3de8"
+        android:startColor="#536dfe"
+        android:type="linear" />
+</shape>
