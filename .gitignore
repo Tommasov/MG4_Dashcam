@@ -47,3 +47,6 @@ apikeys.properties
 
 # Referti diagnostici scaricati dal probe: roba di diagnosi, non del progetto.
 referti/
+
+# Pacchetto pronto da caricare su ws2, con i percorsi del server: si rigenera a ogni rilascio.
+pubblicare/

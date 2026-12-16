@@ -187,6 +187,13 @@
     <string name="notification_recording_idle">Non sta registrando</string>
     <string name="status_icon_side_left">A sinistra del clima</string>
     <string name="status_icon_side_right">A destra del clima</string>
+    <string name="label_status_bar_icon_hide">Nascondilo sopra alcune app</string>
+    <string name="status_icon_hidden_over_none">Resta visibile sopra tutte le app.</string>
+    <string name="status_icon_hidden_over">Sparisce quando davanti c\'è %1$s. Se c\'è un guasto, il triangolo resta.</string>
+    <string name="status_icon_hide_title">Nascondi il pallino sopra queste app</string>
+    <string name="status_icon_hide_save">Salva</string>
+    <string name="status_icon_hidden_over_or">" o "</string>
+    <string name="status_icon_hide_none_installed">Non ci sono app da elencare.</string>
     <string name="stop_recording_question">Fermare la registrazione?</string>
     <string name="stop_recording_confirm">Ferma</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.drivehub.kamera.dashcam;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
@@ -23,6 +24,12 @@ import com.drivehub.kamera.dev.DevRuntimeLog;
 import com.drivehub.kamera.settings.UiPrefs;
 
 import java.lang.reflect.Method;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * A dot in the head unit's own status bar, for people who want one.
@@ -137,16 +144,157 @@ public final class StatusIconOverlay {
                     quietlyOff = true;
                     DevRuntimeLog.add(TAG, "not shown: the setting is off");
                 }
+                stopForegroundWatch();
+                wantedStatus = null;
                 removeNow();
                 return;
             }
             quietlyOff = false;
-            show(colourFor(status), labelFor(status), isFault(status));
+            wantedStatus = status;
+            startForegroundWatch();
+            render();
         });
     }
 
     public void hide() {
-        main.post(this::removeNow);
+        main.post(() -> {
+            stopForegroundWatch();
+            wantedStatus = null;
+            removeNow();
+        });
+    }
+
+    /**
+     * The one place that decides whether the dot is on screen. Main thread only.
+     *
+     * <p>Out of the way of the apps the driver listed, except for a fault. That exception was
+     * decided on 7 October 2026: whoever is watching a video is not driving, so REC, 360,
+     * OFF and the dots can wait for the end of it - but a full medium or a missing one cannot,
+     * because it is the kind of thing to deal with before setting off again, not after.
+     */
+    private void render() {
+        if (wantedStatus == null) {
+            removeNow();
+            return;
+        }
+        if (coveredBy != null && !isFault(wantedStatus)) {
+            // Removed, not made invisible. The window is touchable so that a tap can open the
+            // app, and an invisible touchable window still swallows every tap in its
+            // rectangle - which, over a full-screen video, is a piece of the video.
+            removeNow();
+            return;
+        }
+        show(colourFor(wantedStatus), labelFor(wantedStatus), isFault(wantedStatus));
+    }
+
+    /**
+     * How often to look at which app is in front, while there is a list to look for.
+     *
+     * <p>Half a second: the dot leaves at most that long after the video app comes up, and
+     * comes back as quickly when it goes. Faster buys nothing a driver could see; the 360
+     * hand-off needs 60 ms because the factory app gives up in 210, and nothing here has a
+     * deadline. Two binder calls a second, on a thread of their own, and none at all while
+     * the list is empty.
+     */
+    private static final long FOREGROUND_POLL_MS = 500L;
+
+    /** The status the service last asked to show, or null when the dot is not wanted. */
+    @Nullable
+    private String wantedStatus;
+    /** The listed app that is in front right now, or null. Main thread only. */
+    @Nullable
+    private String coveredBy;
+    @Nullable
+    private ScheduledExecutorService foregroundWatch;
+    /** What the watch last reported, so the main thread hears only about changes. */
+    @Nullable
+    private volatile String lastReportedCover;
+
+    /**
+     * Bumped at every start, so an answer posted by a watch that has since been stopped cannot
+     * land on its successor: the new one starts from "nothing in front" and only reports
+     * changes, so a stale cover left behind would never be corrected.
+     */
+    private int watchGeneration;
+
+    private void startForegroundWatch() {
+        if (foregroundWatch != null) {
+            return;
+        }
+        lastReportedCover = null;
+        coveredBy = null;
+        final int generation = ++watchGeneration;
+        foregroundWatch = Executors.newSingleThreadScheduledExecutor(
+                r -> new Thread(r, "StatusIconForegroundWatch"));
+        foregroundWatch.scheduleWithFixedDelay(() -> lookAtForeground(generation),
+                0L, FOREGROUND_POLL_MS, TimeUnit.MILLISECONDS);
+    }
+
+    private void stopForegroundWatch() {
+        if (foregroundWatch != null) {
+            foregroundWatch.shutdownNow();
+            foregroundWatch = null;
+        }
+        coveredBy = null;
+        lastReportedCover = null;
+    }
+
+    /** One look, on the watch thread. Hands any change to the main thread. */
+    private void lookAtForeground(int generation) {
+        try {
+            Set<String> hiddenOver =
+                    UiPrefs.getStatusBarIconHiddenOver(UiPrefs.getPrefs(context));
+            String cover = null;
+            if (!hiddenOver.isEmpty()) {
+                String top = topPackage();
+                if (top != null && hiddenOver.contains(top)) {
+                    cover = top;
+                }
+            }
+            if (Objects.equals(cover, lastReportedCover)) {
+                return;
+            }
+            final String previous = lastReportedCover;
+            lastReportedCover = cover;
+            final String now = cover;
+            main.post(() -> {
+                if (foregroundWatch == null || generation != watchGeneration) {
+                    return; // stopped in the meantime; this answer belongs to nobody
+                }
+                coveredBy = now;
+                if (now != null) {
+                    DevRuntimeLog.add(TAG, now + " in front: "
+                            + (wantedStatus != null && isFault(wantedStatus)
+                            ? "keeping the fault on screen" : "out of the way"));
+                } else {
+                    DevRuntimeLog.add(TAG, previous + " gone: back");
+                }
+                render();
+            });
+        } catch (Throwable t) {
+            // A missed look leaves the dot as it was for another half second. Nothing here is
+            // worth more than that.
+            Log.w(TAG, "foreground watch", t);
+        }
+    }
+
+    /**
+     * The package of the activity at the top of the stack.
+     *
+     * <p>{@code getRunningTasks} is restricted to the caller's own tasks for ordinary apps;
+     * this one runs as the system user, which is why the 360 hand-off can use the same call.
+     */
+    @Nullable
+    private String topPackage() {
+        ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (am == null) {
+            return null;
+        }
+        List<ActivityManager.RunningTaskInfo> tasks = am.getRunningTasks(1);
+        if (tasks == null || tasks.isEmpty() || tasks.get(0).topActivity == null) {
+            return null;
+        }
+        return tasks.get(0).topActivity.getPackageName();
     }
 
     private void removeNow() {

@@ -234,6 +234,23 @@
                 android:max="100" />
         </LinearLayout>
 
+        <!-- The dot is drawn on a system layer, so an app that goes truly full screen hides
+             the factory bar and not the dot. Which apps do that only the driver knows. -->
+        <TextView
+            android:id="@+id/tvStatusBarIconHide"
+            style="@style/Hint"
+            android:maxWidth="@dimen/text_measure_max"
+            android:textColor="@color/accent"
+            android:paddingTop="@dimen/row_gap"
+            android:text="@string/label_status_bar_icon_hide" />
+
+        <TextView
+            android:id="@+id/tvStatusBarIconHiddenOver"
+            style="@style/Hint"
+            android:maxWidth="@dimen/text_measure_max"
+            android:paddingBottom="@dimen/row_gap"
+            android:text="@string/status_icon_hidden_over_none" />
+
         <View style="@style/Hairline" />
 
         <!-- Two columns -->

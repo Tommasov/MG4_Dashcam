@@ -188,6 +188,13 @@
     <string name="notification_recording_idle">Not recording</string>
     <string name="status_icon_side_left">Left of the climate strip</string>
     <string name="status_icon_side_right">Right of the climate strip</string>
+    <string name="label_status_bar_icon_hide">Hide it over some apps</string>
+    <string name="status_icon_hidden_over_none">Stays visible over every app.</string>
+    <string name="status_icon_hidden_over">Goes away while %1$s is in front. A fault still shows its triangle.</string>
+    <string name="status_icon_hide_title">Hide the dot over these apps</string>
+    <string name="status_icon_hide_save">Save</string>
+    <string name="status_icon_hidden_over_or">" or "</string>
+    <string name="status_icon_hide_none_installed">There are no apps to list.</string>
     <string name="stop_recording_question">Stop recording?</string>
     <string name="stop_recording_confirm">Stop</string>
     <!-- Extraction -->

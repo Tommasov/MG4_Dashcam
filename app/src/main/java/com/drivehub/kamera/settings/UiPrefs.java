@@ -33,6 +33,7 @@ public final class UiPrefs {
     public static final String KEY_DEV_STANDBY_DIAGNOSTICS_SINCE = "devStandbyDiagnosticsSince";
     public static final String KEY_STATUS_BAR_ICON = "statusBarIcon";
     public static final String KEY_STATUS_BAR_ICON_X = "statusBarIconX";
+    public static final String KEY_STATUS_BAR_ICON_HIDDEN_OVER = "statusBarIconHiddenOver";
     public static final String KEY_UPDATE_LAST_CHECK_MS = "updateLastCheckMs";
     public static final String KEY_UPDATE_SEEN_VERSION_CODE = "updateSeenVersionCode";
     public static final String KEY_UPDATE_SEEN_VERSION_NAME = "updateSeenVersionName";
@@ -175,6 +176,41 @@ public final class UiPrefs {
 
     public static void setStatusBarIcon(SharedPreferences prefs, boolean on) {
         prefs.edit().putBoolean(KEY_STATUS_BAR_ICON, on).apply();
+    }
+
+    /**
+     * The apps the dot gets out of the way of, by package name.
+     *
+     * <p>The dot sits on a system layer, above every application window, and an app that goes
+     * truly full screen hides the factory bar but not us: on SmartTube the dot stayed on top of
+     * the video. Which apps do that is something only the driver knows, so it is their list.
+     *
+     * <p>Until the driver has chosen, SmartTube is on it, because SmartTube is where the
+     * problem was seen and is the one app on these head units known to go truly full screen.
+     * It has been published under three package names over the years, so all three are
+     * listed; the ones that are not installed match nothing. Once the list has been saved,
+     * even empty, the driver's choice is the list.
+     *
+     * <p>A copy, because the set {@code getStringSet} returns belongs to the preferences and
+     * must not be changed in place.
+     */
+    public static java.util.Set<String> getStatusBarIconHiddenOver(SharedPreferences prefs) {
+        java.util.Set<String> stored = prefs.getStringSet(KEY_STATUS_BAR_ICON_HIDDEN_OVER, null);
+        return stored == null
+                ? new java.util.HashSet<>(java.util.Arrays.asList(DEFAULT_HIDDEN_OVER))
+                : new java.util.HashSet<>(stored);
+    }
+
+    private static final String[] DEFAULT_HIDDEN_OVER = {
+            "com.liskovsoft.smarttubetv",
+            "com.liskovsoft.smarttubetv.beta",
+            "com.teamsmart.videomanager.tv",
+    };
+
+    public static void setStatusBarIconHiddenOver(SharedPreferences prefs,
+                                                  java.util.Set<String> packages) {
+        prefs.edit().putStringSet(KEY_STATUS_BAR_ICON_HIDDEN_OVER,
+                new java.util.HashSet<>(packages)).apply();
     }
 
     public static void setStandbyDiagnostics(SharedPreferences prefs, boolean on) {

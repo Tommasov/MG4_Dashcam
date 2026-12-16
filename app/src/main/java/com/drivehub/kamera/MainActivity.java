@@ -24,6 +24,8 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.text.TextUtils;
 import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.Bundle;
@@ -52,8 +54,14 @@ import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.content.ContextCompat;
 
 import java.io.File;
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -253,6 +261,8 @@ public class MainActivity extends AppCompatActivity {
             public void onStopTrackingTouch(SeekBar bar) {
             }
         });
+        findViewById(R.id.tvStatusBarIconHide).setOnClickListener(v -> chooseHiddenOverApps());
+        showHiddenOver();
         SwitchCompat standby = findViewById(R.id.swStandbyDiagnostics);
         standby.setChecked(UiPrefs.isStandbyDiagnostics(prefs()));
         standby.setOnCheckedChangeListener(
@@ -967,6 +977,135 @@ public class MainActivity extends AppCompatActivity {
         if (group != null && !enabled) {
             group.setVisibility(View.GONE);
         }
+        View hide = findViewById(R.id.tvStatusBarIconHide);
+        View hiddenOver = findViewById(R.id.tvStatusBarIconHiddenOver);
+        if (hide != null) {
+            hide.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        }
+        if (hiddenOver != null) {
+            hiddenOver.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    /** An app as the driver knows it: the name under its icon, and the package behind it. */
+    private static final class ListedApp {
+        final String packageName;
+        final String label;
+
+        ListedApp(String packageName, String label) {
+            this.packageName = packageName;
+            this.label = label;
+        }
+    }
+
+    /**
+     * Every app that can be opened, by name, this one left out.
+     *
+     * <p>Both launcher categories, because some of the apps people put on a head unit were made
+     * for televisions: SmartTube, the app this list exists for, is one, and an app that only
+     * declares the TV launcher would be missing from a list built on the ordinary one.
+     */
+    @NonNull
+    private List<ListedApp> launchableApps() {
+        PackageManager pm = getPackageManager();
+        Map<String, String> byPackage = new HashMap<>();
+        for (String category : new String[] {
+                Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER}) {
+            Intent query = new Intent(Intent.ACTION_MAIN).addCategory(category);
+            for (ResolveInfo ri : pm.queryIntentActivities(query, 0)) {
+                String pkg = ri.activityInfo.packageName;
+                if (pkg.equals(getPackageName()) || byPackage.containsKey(pkg)) {
+                    continue;
+                }
+                CharSequence label = ri.activityInfo.applicationInfo.loadLabel(pm);
+                byPackage.put(pkg, label == null ? pkg : label.toString());
+            }
+        }
+        List<ListedApp> apps = new ArrayList<>();
+        for (Map.Entry<String, String> e : byPackage.entrySet()) {
+            apps.add(new ListedApp(e.getKey(), e.getValue()));
+        }
+        Collator collator = Collator.getInstance();
+        Collections.sort(apps, (a, b) -> collator.compare(a.label, b.label));
+        return apps;
+    }
+
+    /**
+     * The list of apps the dot gets out of the way of, as ticks against every installed app.
+     *
+     * <p>Saved only on Save, so that scrolling through a long list and changing one's mind
+     * costs nothing. A package that is ticked but no longer installed is kept: reinstalling the
+     * app should not mean choosing it again.
+     */
+    private void chooseHiddenOverApps() {
+        List<ListedApp> apps = launchableApps();
+        if (apps.isEmpty()) {
+            Dialogs.builder(this)
+                    .setMessage(R.string.status_icon_hide_none_installed)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            return;
+        }
+        Set<String> chosen = UiPrefs.getStatusBarIconHiddenOver(prefs());
+        String[] labels = new String[apps.size()];
+        boolean[] ticked = new boolean[apps.size()];
+        for (int i = 0; i < apps.size(); i++) {
+            labels[i] = apps.get(i).label;
+            ticked[i] = chosen.contains(apps.get(i).packageName);
+        }
+        Dialogs.builder(this)
+                .setTitle(R.string.status_icon_hide_title)
+                .setMultiChoiceItems(labels, ticked, (d, which, isChecked) -> ticked[which] = isChecked)
+                .setPositiveButton(R.string.status_icon_hide_save, (d, w) -> {
+                    Set<String> result = new HashSet<>(chosen);
+                    for (int i = 0; i < apps.size(); i++) {
+                        if (ticked[i]) {
+                            result.add(apps.get(i).packageName);
+                        } else {
+                            result.remove(apps.get(i).packageName);
+                        }
+                    }
+                    UiPrefs.setStatusBarIconHiddenOver(prefs(), result);
+                    DevRuntimeLog.add("MainActivity", "dot hidden over " + result);
+                    showHiddenOver();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /**
+     * Says over which apps the dot goes away, naming only the ones installed: the default list
+     * carries every name SmartTube has been published under, and a sentence about an app the
+     * car does not have would only confuse.
+     */
+    private void showHiddenOver() {
+        TextView view = findViewById(R.id.tvStatusBarIconHiddenOver);
+        if (view == null) {
+            return;
+        }
+        PackageManager pm = getPackageManager();
+        List<String> names = new ArrayList<>();
+        for (String pkg : UiPrefs.getStatusBarIconHiddenOver(prefs())) {
+            try {
+                CharSequence label = pm.getApplicationInfo(pkg, 0).loadLabel(pm);
+                names.add(label == null ? pkg : label.toString());
+            } catch (PackageManager.NameNotFoundException notInstalled) {
+                // Listed, not installed: nothing to hide from.
+            }
+        }
+        if (names.isEmpty()) {
+            view.setText(R.string.status_icon_hidden_over_none);
+            return;
+        }
+        Collections.sort(names, Collator.getInstance());
+        String joined;
+        if (names.size() == 1) {
+            joined = names.get(0);
+        } else {
+            joined = TextUtils.join(", ", names.subList(0, names.size() - 1))
+                    + getString(R.string.status_icon_hidden_over_or) + names.get(names.size() - 1);
+        }
+        view.setText(getString(R.string.status_icon_hidden_over, joined));
     }
 
     private void confirmSendProbe() {
