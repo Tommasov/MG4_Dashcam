@@ -10,6 +10,16 @@ oppure
     pubblicare/mg4/MG4_Dashcam/version.json
     pubblicare/mg4/apps/com.tommasov.mg4dashcam-<versionCode>.apk
     pubblicare/mg4/apps.json
+oppure
+    pubblicare/mg4/APK/downloads/mg4dashcam-<versionName>.apk   (sonda)
+
+Il nome di versione decide dove puo' andare, e lo script lo fa rispettare:
+    x.y.z           -> stabile
+    x.y.z-beta.N    -> beta
+    x.y.z-<tema>.N  -> sonda (build di prova: niente manifesto, niente changelog, nessun
+                       aggiornatore la vede; compare da sola nell'indice di mg4/APK, una
+                       pagina non collegata da nessuna parte, e si installa a mano)
+Una sonda promossa si ricompila come beta col suo versionCode: non si rinomina mai l'APK.
 
 Ordine di caricamento: prima gli APK, poi i manifesti. Un manifesto caricato prima del suo APK
 annuncia un file che non c'e' ancora, o peggio quello vecchio con l'impronta nuova.
@@ -45,7 +55,22 @@ PLATFORM_CERT_SHA256 = "c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f
 CHANNELS = {
     "beta": ("app-beta.apk", "version-beta.json"),
     "stabile": ("app-release.apk", "version.json"),
+    "sonda": (None, None),
 }
+
+STABLE_NAME = re.compile(r"^\d+\.\d+\.\d+$")
+BETA_NAME = re.compile(r"^\d+\.\d+\.\d+-beta\.\d+$")
+PROBE_NAME = re.compile(r"^\d+\.\d+\.\d+-[a-z0-9]+(?:-[a-z0-9]+)*\.\d+$")
+
+
+def channel_for(version_name):
+    if STABLE_NAME.match(version_name):
+        return "stabile"
+    if BETA_NAME.match(version_name):
+        return "beta"
+    if PROBE_NAME.match(version_name):
+        return "sonda"
+    return None
 
 
 def fail(msg):
@@ -112,21 +137,40 @@ def main():
     package, version_code, version_name = m.group(1), int(m.group(2)), m.group(3)
     if package != PACKAGE:
         fail("pacchetto %s, atteso %s" % (package, PACKAGE))
-    if args.canale == "stabile" and "-" in version_name:
-        fail("%s sembra una beta: non va sul canale stabile" % version_name)
+    natural = channel_for(version_name)
+    if natural is None:
+        fail("nome di versione %s fuori schema (x.y.z, x.y.z-beta.N, x.y.z-<tema>.N)"
+             % version_name)
+    if natural != args.canale:
+        fail("%s e' una versione da canale %s, non %s" % (version_name, natural, args.canale))
 
     certs = run([bt / "apksigner.bat", "verify", "--print-certs", apk])
     if PLATFORM_CERT_SHA256 not in certs:
         fail("l'APK non e' firmato con la platform key: in auto non girerebbe come system")
+
+    digest = sha256(apk)
+    size = apk.stat().st_size
+
+    if args.canale == "sonda":
+        if OUT.exists():
+            shutil.rmtree(OUT)
+        target = OUT / "mg4" / "APK" / "downloads" / ("mg4dashcam-%s.apk" % version_name)
+        target.parent.mkdir(parents=True)
+        shutil.copyfile(apk, target)
+        print("Pronto in %s" % OUT)
+        print("  %s %s (versionCode %d), SONDA: build di prova, nessun manifesto"
+              % (package, version_name, version_code))
+        print("  sha256 %s, %d byte" % (digest, size))
+        print()
+        print("Da caricare su ws2:")
+        print("  1. mg4/APK/downloads/%s" % target.name)
+        return
 
     changelog_path = Path(args.changelog) if args.changelog else \
         ROOT / "note-di-rilascio" / (version_name + ".md")
     if not changelog_path.is_file():
         fail("changelog non trovato: %s" % changelog_path)
     changelog = changelog_path.read_text(encoding="utf-8").strip()
-
-    digest = sha256(apk)
-    size = apk.stat().st_size
 
     # Sempre e solo quello che va caricato adesso: un file rimasto da un rilascio precedente
     # verrebbe caricato insieme agli altri senza che nessuno lo noti.

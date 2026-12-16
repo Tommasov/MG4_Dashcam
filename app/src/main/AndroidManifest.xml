@@ -126,13 +126,20 @@
         </receiver>
 
         <!-- External event trigger. Senders must target this fork's package, not upstream's:
-             new Intent(ACTION).setPackage("com.tommasov.mg4dashcam"). -->
+             new Intent(ACTION).setPackage("com.tommasov.mg4dashcam").
+
+             The second action is how MG4Control finds functions it can offer as a shortcut:
+             it never sends it, it only looks for receivers that declare it, shows each one by
+             its label and then sends the other action of the filter to that exact component.
+             The label is therefore the name the driver sees in MG4Control. -->
         <receiver
             android:name=".dashcam.DashcamEventTriggerReceiver"
             android:enabled="true"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/shortcut_save_event">
             <intent-filter>
                 <action android:name="com.drivehub.kamera.action.TRIGGER_DASHCAM_EVENT" />
+                <action android:name="com.mg4.control.action.SHORTCUT" />
             </intent-filter>
         </receiver>
         <!-- Opened from the main screen; not a launcher entry of its own. -->

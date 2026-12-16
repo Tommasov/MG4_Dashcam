@@ -118,6 +118,8 @@
 
     <!-- Notices -->
     <string name="notice_event_saved">Event saved</string>
+    <!-- The name MG4Control shows for this function among its shortcuts. -->
+    <string name="shortcut_save_event">Save event</string>
     <string name="notice_event_future_only">Event: recording the next clips</string>
     <string name="notice_oem_pause">Dashcam paused for the factory 360 view</string>
     <string name="notice_recording_recovered">Recording resumed</string>
