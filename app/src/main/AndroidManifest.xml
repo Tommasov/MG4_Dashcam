@@ -59,9 +59,9 @@
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/drivehub_kamera"
+        android:icon="@mipmap/ic_dashcam"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/drivehub_kamera"
+        android:roundIcon="@mipmap/ic_dashcam"
         android:supportsRtl="true"
         android:theme="@style/Theme.DrivehubKamera">
         <!-- Automotive system library, present on the head unit. Optional so the app still
