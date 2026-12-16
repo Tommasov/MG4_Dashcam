@@ -142,6 +142,20 @@
                 <action android:name="com.mg4.control.action.SHORTCUT" />
             </intent-filter>
         </receiver>
+        <!-- MG4Control's car keeper: recording for as long as the car stays locked. Found by
+             MG4Control through the discovery action; START and STOP sit under this package's
+             own prefix, which is what its contract looks for. -->
+        <receiver
+            android:name=".dashcam.ContinuousRecordingReceiver"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/shortcut_continuous_recording">
+            <intent-filter>
+                <action android:name="com.mg4.control.action.SHORTCUT" />
+                <action android:name="${applicationId}.action.START_CONTINUOUS" />
+                <action android:name="${applicationId}.action.STOP_CONTINUOUS" />
+            </intent-filter>
+        </receiver>
         <!-- Opened from the main screen; not a launcher entry of its own. -->
         <activity
             android:name=".PreviewActivity"

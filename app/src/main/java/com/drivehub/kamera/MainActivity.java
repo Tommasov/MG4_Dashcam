@@ -3,6 +3,7 @@ package com.drivehub.kamera;
 import com.drivehub.kamera.dashcam.DashcamSettings;
 import com.drivehub.kamera.dashcam.DashcamStorageManager;
 import com.drivehub.kamera.dashcam.RecordingService;
+import com.drivehub.kamera.dashcam.RemoteSession;
 import com.drivehub.kamera.dev.CrashTrail;
 import com.drivehub.kamera.dev.DevRuntimeLog;
 import com.drivehub.kamera.extract.ExtractionActivity;
@@ -175,6 +176,7 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.btnEjectUsb).setOnClickListener(v -> {
             DashcamSettings.setEnabled(prefs(), false);
+            RemoteSession.userTookOver(this);
             syncing = true;
             swEnabled.setChecked(false);
             syncing = false;
@@ -675,6 +677,9 @@ public class MainActivity extends AppCompatActivity {
             DashcamSettings.setEnabled(prefs(), checked);
             // A switch touched by hand outranks anything remembered from an update.
             DashcamSettings.forgetStoppedForUpdate(prefs());
+            // And anything another app asked for: MG4Control's session lets go and leaves the
+            // loop the way the driver has just set it.
+            RemoteSession.userTookOver(this);
             if (checked) {
                 RecordingService.startIfDashcamEnabled(this);
             } else {

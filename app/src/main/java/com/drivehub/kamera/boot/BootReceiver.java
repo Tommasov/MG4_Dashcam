@@ -3,6 +3,7 @@ package com.drivehub.kamera.boot;
 import com.drivehub.kamera.MainActivity;
 import com.drivehub.kamera.dashcam.DashcamSettings;
 import com.drivehub.kamera.dashcam.RecordingService;
+import com.drivehub.kamera.dashcam.RemoteSession;
 import com.drivehub.kamera.settings.UiPrefs;
 import com.drivehub.kamera.dev.DevRuntimeLog;
 
@@ -32,6 +33,12 @@ public class BootReceiver extends BroadcastReceiver {
         final boolean replaced = Intent.ACTION_MY_PACKAGE_REPLACED.equals(action);
         if (!booted && !replaced) {
             return;
+        }
+
+        if (booted) {
+            // A session for another app ends with the car: whatever it was asked for, nobody is
+            // waiting for it after a cold start, and the loop goes back the way it was.
+            RemoteSession.onBoot(context);
         }
 
         if (replaced) {

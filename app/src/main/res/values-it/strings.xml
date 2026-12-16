@@ -120,6 +120,7 @@
     <string name="notice_event_saved">Evento salvato</string>
     <!-- The name MG4Control shows for this function among its shortcuts. -->
     <string name="shortcut_save_event">Salva evento</string>
+    <string name="shortcut_continuous_recording">Registrazione continua</string>
     <string name="notice_event_future_only">Evento: registro i prossimi spezzoni</string>
     <string name="notice_oem_pause">Dashcam in pausa per la vista 360 di serie</string>
     <string name="notice_recording_recovered">Registrazione ripresa</string>

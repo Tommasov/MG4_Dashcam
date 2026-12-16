@@ -576,6 +576,12 @@ public class RecordingService extends Service {
                     + " ejecting=" + usbEjectInProgress + ")");
             return;
         }
+        if (RemoteSession.isActive(prefs())) {
+            // Asked to film a parked car: a dark screen is exactly the situation it is for.
+            DevRuntimeLog.add("RecordingService", "screen off during a remote session; keeping the loop");
+            StandbyJournal.add(this, "screen off during a remote session; keeping the loop");
+            return;
+        }
         int speedKmh = VehicleSpeedReader.readSpeedKmh();
         if (speedKmh > SCREEN_OFF_MAX_SPEED_KMH) {
             DevRuntimeLog.add("RecordingService",
@@ -1523,7 +1529,11 @@ public class RecordingService extends Service {
         @Override
         public void run() {
             try {
-                if (!stopRequested && !usbEjectInProgress && !pausedForScreenOff && worker == null
+                // First, because ending a session can turn the switch off, and the restart
+                // below must not run against a switch that is about to change.
+                RemoteSession.checkDeadline(RecordingService.this);
+                boolean screenPauseHolds = pausedForScreenOff && !RemoteSession.isActive(prefs());
+                if (!stopRequested && !usbEjectInProgress && !screenPauseHolds && worker == null
                         && prefs().getBoolean(DashcamSettings.KEY_ENABLED, false)) {
                     DevRuntimeLog.add("RecordingService", "supervisor: enabled but no worker; restarting");
                     stopRequested = false;
@@ -1875,6 +1885,25 @@ public class RecordingService extends Service {
                     + " held back from deletion");
         }
 
+        // A session for MG4Control keeps everything it filmed, on top of the usual loop: the
+        // loop is sized for the last few minutes before an event, and two hours of a parked
+        // car would otherwise rotate away while they are being recorded. Each clip of the
+        // session raises the allowance by one, so the clips from before it stay as well.
+        // RemoteSession decides when the medium is too full to afford this.
+        int sessionClips = 0;
+        long sessionSince = RemoteSession.protectedSinceWallMs(prefs(), baseDir);
+        if (sessionSince > 0) {
+            Set<String> kept = protectedBases == null ? new HashSet<>() : new HashSet<>(protectedBases);
+            for (Map.Entry<String, Long> g : groups) {
+                if (g.getValue() >= sessionSince) {
+                    kept.add(g.getKey());
+                    sessionClips++;
+                }
+            }
+            protectedBases = kept;
+            keepSegments += sessionClips;
+        }
+
         if (groups.size() <= keepSegments)
             return;
         int deleteCount = groups.size() - keepSegments;
@@ -1924,9 +1953,9 @@ public class RecordingService extends Service {
             // and one that does not gains nothing while the clip is gone all the same.
             long freeAfter = baseDir.getUsableSpace();
             DevRuntimeLog.add(TAG, String.format(Locale.US,
-                    "retention removed %d of %d clip(s), keeping %d; sync %s;"
+                    "retention removed %d of %d clip(s), keeping %d (%d for a session); sync %s;"
                             + " free %d -> %d MB (%+d)",
-                    deleted, groups.size(), keepSegments, synced ? "ok" : "FAILED",
+                    deleted, groups.size(), keepSegments, sessionClips, synced ? "ok" : "FAILED",
                     freeBefore / 1048576, freeAfter / 1048576,
                     (freeAfter - freeBefore) / 1048576));
         }
@@ -2578,6 +2607,10 @@ public class RecordingService extends Service {
         intent.putExtra(EXTRA_TOTAL_CAMERAS, totalCameras);
         intent.putExtra(EXTRA_LAST_ERROR, lastError);
         sendBroadcast(intent);
+
+        // The same status, told to the app that asked for a session, if one did. The folder
+        // only when it is known for certain: the default path is a guess when USB is in use.
+        RemoteSession.onStatus(this, status, lastError, activeBaseDir);
     }
 
     private void updateDashcamOverlayState(String status, String lastError) {
