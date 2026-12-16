@@ -187,9 +187,12 @@ public final class UiPrefs {
      *
      * <p>Until the driver has chosen, SmartTube is on it, because SmartTube is where the
      * problem was seen and is the one app on these head units known to go truly full screen.
-     * It has been published under three package names over the years, so all three are
-     * listed; the ones that are not installed match nothing. Once the list has been saved,
-     * even empty, the driver's choice is the list.
+     * It has been published under several package names over the years: today's builds are
+     * org.smarttube.stable, org.smarttube.beta and app.smarttube.fdroid (the flavours in its
+     * smarttubetv/build.gradle), the older com.* ones are still found on cars that never
+     * updated it. All are listed; the ones that are not installed match nothing. 1.6.0-beta.1
+     * had only the old names, so on a current SmartTube nothing was ticked. Once the list has
+     * been saved, even empty, the driver's choice is the list.
      *
      * <p>A copy, because the set {@code getStringSet} returns belongs to the preferences and
      * must not be changed in place.
@@ -202,6 +205,9 @@ public final class UiPrefs {
     }
 
     private static final String[] DEFAULT_HIDDEN_OVER = {
+            "org.smarttube.stable",
+            "org.smarttube.beta",
+            "app.smarttube.fdroid",
             "com.liskovsoft.smarttubetv",
             "com.liskovsoft.smarttubetv.beta",
             "com.teamsmart.videomanager.tv",

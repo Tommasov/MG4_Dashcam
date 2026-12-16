@@ -226,7 +226,7 @@ public class MainActivity extends AppCompatActivity {
             RecordingService.refreshStatusIcon(this);
         });
 
-        View adjust = findViewById(R.id.tvStatusBarIconAdjust);
+        View adjust = findViewById(R.id.btnStatusBarIconAdjust);
         View dotXGroup = findViewById(R.id.grpStatusBarIconX);
         adjust.setOnClickListener(v -> {
             boolean showing = dotXGroup.getVisibility() == View.VISIBLE;
@@ -261,7 +261,7 @@ public class MainActivity extends AppCompatActivity {
             public void onStopTrackingTouch(SeekBar bar) {
             }
         });
-        findViewById(R.id.tvStatusBarIconHide).setOnClickListener(v -> chooseHiddenOverApps());
+        findViewById(R.id.btnStatusBarIconHide).setOnClickListener(v -> chooseHiddenOverApps());
         showHiddenOver();
         SwitchCompat standby = findViewById(R.id.swStandbyDiagnostics);
         standby.setChecked(UiPrefs.isStandbyDiagnostics(prefs()));
@@ -277,8 +277,51 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnDeleteOemCaptures).setOnClickListener(v -> confirmDeleteOemCaptures());
 
         bind();
+        findViewById(R.id.btnAdvanced).setOnClickListener(v -> showPage(true));
+        findViewById(R.id.btnBack).setOnClickListener(v -> showPage(false));
+        showPage(savedInstanceState != null
+                && savedInstanceState.getBoolean(STATE_ADVANCED_PAGE, false));
         ensureStoragePermission();
         handleIconTap(getIntent());
+    }
+
+    private static final String STATE_ADVANCED_PAGE = "advancedPage";
+
+    /**
+     * Which of the two pages is on screen: the everyday one, or the advanced settings.
+     *
+     * <p>Both live in activity_main.xml and are bound once in onCreate, so switching is only a
+     * matter of visibility. Focus goes to the container of the page that appears, which is
+     * focusable in touch mode for this reason: otherwise it would land on the first field of the
+     * advanced page and could bring the keyboard up with it.
+     */
+    private void showPage(boolean advanced) {
+        View main = findViewById(R.id.svMain);
+        View more = findViewById(R.id.svAdvanced);
+        main.setVisibility(advanced ? View.GONE : View.VISIBLE);
+        more.setVisibility(advanced ? View.VISIBLE : View.GONE);
+        (advanced ? more : main).scrollTo(0, 0);
+        findViewById(advanced ? R.id.pageAdvanced : R.id.pageMain).requestFocus();
+    }
+
+    private boolean isAdvancedPage() {
+        return findViewById(R.id.svAdvanced).getVisibility() == View.VISIBLE;
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_ADVANCED_PAGE, isAdvancedPage());
+    }
+
+    /** The car's back key leaves the advanced page before it leaves the app. */
+    @Override
+    public void onBackPressed() {
+        if (isAdvancedPage()) {
+            showPage(false);
+            return;
+        }
+        super.onBackPressed();
     }
 
     @Override
@@ -286,6 +329,9 @@ public class MainActivity extends AppCompatActivity {
         super.onNewIntent(intent);
         // The tap can arrive while this screen is already up, and then onCreate never runs.
         setIntent(intent);
+        if (RecordingService.ACTION_ICON_TAPPED.equals(intent.getAction())) {
+            showPage(false);
+        }
         handleIconTap(intent);
     }
 
@@ -957,7 +1003,7 @@ public class MainActivity extends AppCompatActivity {
     private void showStatusIconInvite(boolean enabled) {
         View invite = findViewById(R.id.tvStatusBarIconInvite);
         View summary = findViewById(R.id.tvStatusBarIconSummary);
-        View adjust = findViewById(R.id.tvStatusBarIconAdjust);
+        View adjust = findViewById(R.id.btnStatusBarIconAdjust);
         View group = findViewById(R.id.grpStatusBarIconX);
         View sides = findViewById(R.id.rgStatusBarIconSide);
         if (sides != null) {
@@ -977,7 +1023,11 @@ public class MainActivity extends AppCompatActivity {
         if (group != null && !enabled) {
             group.setVisibility(View.GONE);
         }
-        View hide = findViewById(R.id.tvStatusBarIconHide);
+        View offHere = findViewById(R.id.tvStatusBarIconOffHere);
+        if (offHere != null) {
+            offHere.setVisibility(enabled ? View.GONE : View.VISIBLE);
+        }
+        View hide = findViewById(R.id.btnStatusBarIconHide);
         View hiddenOver = findViewById(R.id.tvStatusBarIconHiddenOver);
         if (hide != null) {
             hide.setVisibility(enabled ? View.VISIBLE : View.GONE);

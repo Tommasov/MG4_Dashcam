@@ -46,6 +46,10 @@
     <dimen name="button_padding_h">24dp</dimen>
     <dimen name="button_padding_v">12dp</dimen>
     <dimen name="button_gap">16dp</dimen>
+    <!-- Between a button and the line explaining it: puts the line as far below the button's
+         edge (22px) as the lines under the switches sit below the thumb. Measured on the
+         emulator, 16/12/2026. -->
+    <dimen name="hint_below_button">14dp</dimen>
 
     <!-- A dialog's buttons. The height is the same 88dp as every other touch target in the app:
          a dialog is the moment a driver is deciding something, which is the worst possible
