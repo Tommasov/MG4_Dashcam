@@ -8,6 +8,7 @@ La cartella riproduce i percorsi del server, quindi si carica cosi' com'e':
 oppure
     pubblicare/mg4/MG4_Dashcam/app-release.apk     (canale stabile)
     pubblicare/mg4/MG4_Dashcam/version.json
+    pubblicare/mg4/MG4_Dashcam/version-beta.json   (uguale a version.json, vedi sotto)
     pubblicare/mg4/apps/com.tommasov.mg4dashcam-<versionCode>.apk
     pubblicare/mg4/apps.json
 oppure
@@ -29,6 +30,10 @@ Uso:
         --apk app/build/outputs/apk/release/mg4dashcam-1.6.0-beta.1.apk
 
 Il changelog si legge da note-di-rilascio/<versionName>.md, a meno di --changelog.
+
+Una stabile riscrive anche version-beta.json, identico a version.json: chi ha il canale beta
+legge solo quello, e senza resterebbe fermo sull'ultima beta mentre tutti gli altri passano alla
+stabile. Non lo fa se online c'e' gia' una beta piu' nuova della stabile: quella resta.
 
 Versione, nome e pacchetto si leggono dall'APK firmato, mai da build.gradle: e' l'APK che
 arriva alle auto, e una volta e' gia' successo che i file di appoggio dicessero una cosa e
@@ -215,6 +220,17 @@ def main():
         })
         (OUT / "mg4" / "apps.json").write_bytes(dump_json(catalog))
         uploads.insert(1, ("mg4/" + catalog_apk, True))
+
+        # Il canale beta prende la stabile anche lui. Stesso file di version.json, che punta a
+        # app-release.apk con un percorso relativo: niente secondo APK da caricare.
+        beta_online = json.loads(fetch(WS2 + "MG4_Dashcam/version-beta.json").decode("utf-8"))
+        beta_code = int(beta_online.get("versionCode", 0))
+        if beta_code < version_code:
+            (dashcam_dir / "version-beta.json").write_bytes(dump_json(manifest))
+            uploads.append(("mg4/MG4_Dashcam/version-beta.json", False))
+        else:
+            print("version-beta.json lasciato com'e': online c'e' la beta %s (%d), piu' nuova"
+                  % (beta_online.get("versionName"), beta_code))
         uploads.append(("mg4/apps.json", False))
 
     print("Pronto in %s" % OUT)
