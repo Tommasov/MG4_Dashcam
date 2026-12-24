@@ -78,8 +78,24 @@ public final class RemoteSession {
      * one recording is one too many.
      */
     static boolean hidesStatusDot(SharedPreferences prefs) {
-        return isActive(prefs)
-                || SystemClock.elapsedRealtime() < prefs.getLong(KEY_DOT_HIDDEN_UNTIL, 0L);
+        if (isActive(prefs)) {
+            return true;
+        }
+        long until = prefs.getLong(KEY_DOT_HIDDEN_UNTIL, 0L);
+        if (until == 0L) {
+            return false;
+        }
+        long now = SystemClock.elapsedRealtime();
+        // The clock this is measured on starts again from zero at every cold start, and the
+        // preference does not. A deadline written before the car was switched off reads as
+        // being far in the future, and hid the dot at every start-up for as long as the head
+        // unit had been on when MG4Control last stopped. A real one is never more than the
+        // grace period away.
+        if (until <= now || until - now > DOT_GRACE_AFTER_STOP_MS) {
+            prefs.edit().remove(KEY_DOT_HIDDEN_UNTIL).apply();
+            return false;
+        }
+        return true;
     }
 
     /**
